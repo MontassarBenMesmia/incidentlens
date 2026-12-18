@@ -1,0 +1,6 @@
+**/*
+!*.py
+!requirements.txt
+!simulator/
+!simulator/target/
+!simulator/target/simulator.jar

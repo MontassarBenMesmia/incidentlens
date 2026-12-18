@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run bootstrap.py}
+      POSTGRES_DB: lens
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres","-d","lens"]
+      interval: 3s
+      retries: 30
+      timeout: 3s
+  simulator:
+    build:
+      context: .
+      dockerfile: simulator/Dockerfile
+    image: incidentlens-sim:${TAG:-staging}
+  api:
+    image: incidentlens-api:${TAG:-staging}
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      simulator:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db/lens
+      SIMULATOR_URL: http://simulator:8080
+      ANALYST: ${ANALYST:?}
+      APPROVER: ${APPROVER:?}
+      READER: ${READER:?}
+      MODEL: ${MODEL:-}
+      OLLAMA_URL: http://host.docker.internal:11555
+      OTEL_SERVICE_NAME: incidentlens
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${TRACE_ENDPOINT:-}
+    ports: ["127.0.0.1:18117:8000"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 30
+      timeout: 4s
+  prometheus:
+    profiles: [observe]
+    image: prom/prometheus:latest
+    ports: ["127.0.0.1:19117:9090"]
+    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  traces:
+    profiles: [observe]
+    image: jaegertracing/jaeger:2.6.0
+    ports: ["127.0.0.1:16687:16686"]
+  grafana:
+    profiles: [observe]
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+    ports: ["127.0.0.1:13117:3000"]
+    volumes:
+      - ./ops/source.yaml:/etc/grafana/provisioning/datasources/lens.yaml:ro
+      - ./ops/dashboard.yaml:/etc/grafana/provisioning/dashboards/lens.yaml:ro
+      - ./ops/dashboard.json:/var/lib/grafana/dashboards/lens.json:ro
+volumes:
+  data:

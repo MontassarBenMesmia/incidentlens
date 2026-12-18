@@ -1,0 +1,138 @@
+{
+  "uid": "incident-lens",
+  "title": "IncidentLens | Operations",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Completed investigations / second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lens"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(lens_runs_total[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Investigation p95 (s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lens"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(lens_seconds_bucket{stage=\"total\"}[2m])))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Failures per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lens"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(stage)(increase(lens_failures_total[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Tool and model latency (s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lens"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(lens_seconds_sum[1m])/rate(lens_seconds_count[1m])"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Tokens / second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lens"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(lens_tokens_total[1m])"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Estimated USD per investigation",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lens"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(lens_cost_usd_total[5m])) / clamp_min(sum(increase(lens_runs_total[5m])),1)"
+        }
+      ]
+    }
+  ]
+}

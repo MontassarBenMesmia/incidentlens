@@ -1,0 +1,11 @@
+fastapi==0.168.3
+uvicorn
+mcp<2
+langgraph<2
+langgraph-checkpoint-postgres==3.3.0
+psycopg[binary,pool]
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+prometheus-client
+httpx
+pytest

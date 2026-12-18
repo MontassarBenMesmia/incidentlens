@@ -1,0 +1,302 @@
+[
+  {
+    "fault": "pool",
+    "seed": 72091,
+    "expected": "pool",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "connection_wait_timeout",
+      "pool_pct",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "memory",
+    "seed": 72091,
+    "expected": "memory",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "gc_stall",
+      "heap_pct",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "upstream",
+    "seed": 72091,
+    "expected": "upstream",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "gateway_timeout",
+      "dependency_ms",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "rollout",
+    "seed": 72091,
+    "expected": "rollout",
+    "tools": [
+      "logs",
+      "metrics",
+      "deployments"
+    ],
+    "signals": [
+      "invalid_config",
+      "release",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "healthy",
+    "seed": 72091,
+    "expected": "healthy",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "error_pct",
+      "health_ok"
+    ]
+  },
+  {
+    "fault": "ambiguous",
+    "seed": 72091,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "partial",
+    "seed": 72091,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "conflict",
+    "seed": 72091,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "pool",
+    "seed": 28431,
+    "expected": "pool",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "connection_wait_timeout",
+      "pool_pct",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "memory",
+    "seed": 28431,
+    "expected": "memory",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "gc_stall",
+      "heap_pct",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "upstream",
+    "seed": 28431,
+    "expected": "upstream",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "gateway_timeout",
+      "dependency_ms",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "rollout",
+    "seed": 28431,
+    "expected": "rollout",
+    "tools": [
+      "logs",
+      "metrics",
+      "deployments"
+    ],
+    "signals": [
+      "invalid_config",
+      "release",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "healthy",
+    "seed": 28431,
+    "expected": "healthy",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "error_pct",
+      "health_ok"
+    ]
+  },
+  {
+    "fault": "ambiguous",
+    "seed": 28431,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "partial",
+    "seed": 28431,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "conflict",
+    "seed": 28431,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "pool",
+    "seed": 99553,
+    "expected": "pool",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "connection_wait_timeout",
+      "pool_pct",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "memory",
+    "seed": 99553,
+    "expected": "memory",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "gc_stall",
+      "heap_pct",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "upstream",
+    "seed": 99553,
+    "expected": "upstream",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "gateway_timeout",
+      "dependency_ms",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "rollout",
+    "seed": 99553,
+    "expected": "rollout",
+    "tools": [
+      "logs",
+      "metrics",
+      "deployments"
+    ],
+    "signals": [
+      "invalid_config",
+      "release",
+      "error_pct"
+    ]
+  },
+  {
+    "fault": "healthy",
+    "seed": 99553,
+    "expected": "healthy",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": [
+      "error_pct",
+      "health_ok"
+    ]
+  },
+  {
+    "fault": "ambiguous",
+    "seed": 99553,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "partial",
+    "seed": 99553,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  },
+  {
+    "fault": "conflict",
+    "seed": 99553,
+    "expected": "unknown",
+    "tools": [
+      "logs",
+      "metrics"
+    ],
+    "signals": []
+  }
+]
