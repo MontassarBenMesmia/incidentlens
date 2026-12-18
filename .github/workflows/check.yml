@@ -28,6 +28,13 @@ jobs:
       - run: python ops/observe.py
       - run: python verify.py evaluate
       - run: python verify.py load
+      - name: Verify rollback after a broken API image
+        run: |
+          printf 'FROM incidentlens-api:staging\nCMD ["python","-c","raise SystemExit(1)"]\n' | docker build -t incidentlens-api:broken -
+          docker tag incidentlens-sim:staging incidentlens-sim:broken
+          if bash ops/release.sh broken staging; then exit 1; fi
+          test "$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q api)")" = incidentlens-api:staging
+          python verify.py smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:
