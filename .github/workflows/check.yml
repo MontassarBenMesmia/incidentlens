@@ -6,6 +6,9 @@ jobs:
   staging:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      COMPOSE_PROFILES: observe
+      TRACE_ENDPOINT: http://traces:4318
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,6 +25,7 @@ jobs:
       - run: docker compose run --rm --no-deps api python -m pytest -q
       - run: docker compose up -d --wait --wait-timeout 150
       - run: python verify.py smoke
+      - run: python ops/observe.py
       - run: python verify.py evaluate
       - run: python verify.py load
       - uses: actions/upload-artifact@v4

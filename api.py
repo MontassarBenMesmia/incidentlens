@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from mcp import ClientSession, StdioServerParameters
@@ -174,3 +175,8 @@ async def approve(uid:UUID,role:Role):
         result=await (await conn.execute("""UPDATE incidents SET approved_at=coalesce(approved_at,now())
             WHERE id=%s RETURNING approved_at""",(uid,))).fetchone()
         return {"id":uid,"simulated":True,**result}
+
+
+@app.get("/", include_in_schema=False)
+async def console():
+    return FileResponse("console.html", headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})

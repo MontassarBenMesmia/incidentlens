@@ -1,0 +1,394 @@
+{
+  "results": [
+    {
+      "case": "pool",
+      "seed": 72091,
+      "cause": "pool",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.042,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "memory",
+      "seed": 72091,
+      "cause": "memory",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.036,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "upstream",
+      "seed": 72091,
+      "cause": "upstream",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.036,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "rollout",
+      "seed": 72091,
+      "cause": "rollout",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.044,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "healthy",
+      "seed": 72091,
+      "cause": "healthy",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.038,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "ambiguous",
+      "seed": 72091,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.04,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "partial",
+      "seed": 72091,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "conflict",
+      "seed": 72091,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.04,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "pool",
+      "seed": 28431,
+      "cause": "pool",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.042,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "memory",
+      "seed": 28431,
+      "cause": "memory",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.047,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "upstream",
+      "seed": 28431,
+      "cause": "upstream",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "rollout",
+      "seed": 28431,
+      "cause": "rollout",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.045,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "healthy",
+      "seed": 28431,
+      "cause": "healthy",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "ambiguous",
+      "seed": 28431,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "partial",
+      "seed": 28431,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "conflict",
+      "seed": 28431,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.052,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "pool",
+      "seed": 99553,
+      "cause": "pool",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.043,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "memory",
+      "seed": 99553,
+      "cause": "memory",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.041,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "upstream",
+      "seed": 99553,
+      "cause": "upstream",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.045,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "rollout",
+      "seed": 99553,
+      "cause": "rollout",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.047,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "healthy",
+      "seed": 99553,
+      "cause": "healthy",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "ambiguous",
+      "seed": 99553,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "partial",
+      "seed": 99553,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    },
+    {
+      "case": "conflict",
+      "seed": 99553,
+      "cause": "unknown",
+      "correct": true,
+      "tools": true,
+      "grounded": true,
+      "invalid_refs": 0,
+      "seconds": 0.039,
+      "model": "disabled",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "estimated_usd": 0.0
+      }
+    }
+  ],
+  "summary": {
+    "correct": 24,
+    "tools": 24,
+    "grounded": 24,
+    "invalid_refs": 0
+  }
+}

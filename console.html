@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncidentLens · Investigation console</title>
+<style>
+*{box-sizing:border-box}body{background:#101821;color:#e7eff6;margin:auto;font:16px/1.5 system-ui,sans-serif;max-width:1180px;padding:0 30px}
+header,section,.line,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:25px 0;border-bottom:1px solid #34404d;margin-bottom:34px;font-weight:650;font-size:21px}
+header small{margin-left:auto}a{color:#92c9fc}b{color:#5ce1ba}h1{font-size:34px;letter-spacing:-1px;margin:0 0 5px}
+p,small,label{color:#afc1d1}p{margin:0 0 22px}small{font:13px monospace;letter-spacing:.03em}
+article,nav{background:#192530;border:1px solid #33424d;border-radius:12px;padding:22px}
+nav{margin:18px 0;align-items:end}label{font-size:13px;display:grid;gap:6px;flex:1}
+button,select,input{border-radius:7px;border:1px solid #41505e;font:inherit;height:42px;padding:0 14px;color:white;background:#101821;min-width:0;width:100%}
+button{cursor:pointer;font-size:14px;width:auto;background:#66e3ba;color:#082d28;font-weight:700;border:0}
+button:disabled{opacity:.45;cursor:wait}section{align-items:stretch;display:grid;grid-template-columns:1fr 1.2fr;gap:18px}
+h2{font-size:24px;letter-spacing:-.5px;margin:9px 0}h3{font-size:15px;margin:20px 0 8px}
+.line{font:14px/1.6 monospace;padding:10px 0;border-bottom:1px solid #30404e;gap:10px}
+.line span:last-child{margin-left:auto}.cite{color:#6ee9bf}.muted{color:#9aabbe}
+#status{margin:15px 0;overflow-wrap:anywhere}#status.error{color:#ffb699}
+#decision{margin-top:16px}footer{padding:20px 0;color:#94a8b9;font-size:13px}
+@media(max-width:850px){section{grid-template-columns:1fr}body{padding:0 14px}nav{display:grid}}
+</style>
+<header><b>◈</b> IncidentLens <small>LOCAL STAGING · SYNTHETIC DATA</small><a href="/docs">API</a></header>
+<h1>Investigate a service failure</h1>
+<p>Choose a scenario. The investigator receives only its telemetry.</p>
+<nav>
+<label>Service<select id="service"><option>checkout</option><option>catalog</option><option>orders</option></select></label>
+<label>Simulated fault<select id="fault"><option>rollout</option><option>memory</option><option>pool</option><option>upstream</option><option>ambiguous</option><option>partial</option><option>conflict</option><option>healthy</option></select></label>
+<label>Analyst key<input id="key" type="password" autocomplete="off" placeholder="Paste local key"></label>
+<button id="start">Run investigation →</button>
+</nav>
+<div id="status" role="status">Ready for a simulation.</div>
+<section>
+<article id="finding"><small>FINDING</small><h2>Awaiting evidence</h2></article>
+<article id="timeline"><small>TIMELINE · UTC</small><p>Highlighted rows support the finding.</p></article>
+</section>
+<nav id="decision" style="display:none"><label>Independent approver key<input id="reviewer" type="password" autocomplete="off"></label>
+<button id="approve">Approve simulation</button><b id="approval"></b></nav>
+<footer>Read-only tools · Approval records a decision in PostgreSQL. No service changes are executed.</footer>
+<script>
+const el=id=>document.getElementById(id)
+function add(parent,tag,text,cls=''){
+ const node=document.createElement(tag)
+ node.className=cls
+ node.textContent=text
+ parent.append(node)
+ return node
+}
+let current
+async function post(path,data,key){
+ const res=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)})
+ if(!res.ok)throw Error('Request failed ('+res.status+'). Check the role key and service health.')
+ return res.json()
+}
+const names={rollout:'Release configuration failure',memory:'Memory pressure',pool:'Connection pool exhaustion',upstream:'Dependency timeout',unknown:'Insufficient evidence',healthy:'No active failure'}
+function render(r){
+ const f=el('finding'),t=el('timeline')
+ f.replaceChildren();t.replaceChildren()
+ add(f,'small','FINDING / '+el('service').value)
+ add(f,'h2',names[r.cause])
+ add(f,'b',r.citations.length?'Evidence · '+r.citations.join(' + '):'Abstained')
+ add(f,'h3','Recommended next step')
+ add(f,'p',r.recommendation)
+ add(f,'h3','Tools called')
+ add(f,'p',r.tools.join('  /  '))
+ add(f,'small','Local model: '+r.model_review+' · '+(r.usage.input+r.usage.output)+' tokens')
+ add(t,'small','TIMELINE · UTC / GREEN ROWS ARE CITED')
+ for(const row of r.timeline){
+  const line=add(t,'div','',r.citations.includes(row.id)?'line cite':'line muted')
+  for(const val of [row.at.slice(11,19),row.id,row.signal,row.value])add(line,'span',val)
+ }
+ if(!['healthy','unknown'].includes(r.cause))el('decision').style.display='flex'
+}
+el('start').onclick=async()=>{
+ el('decision').style.display='none'
+ el('approval').textContent=''
+ el('reviewer').value=''
+ el('status').className=''
+ el('status').textContent='Collecting evidence…'
+ for(const id of ['start','service','fault'])el(id).disabled=true
+ try{
+  const k=el('key').value
+  const incident=await post('/simulations',{service:el('service').value,fault:el('fault').value,seed:Math.floor(Math.random()*100000)},k)
+  current='/incidents/'+incident.id
+  render(await post(current+'/investigate',{},k))
+  el('status').textContent='Investigation complete · '+incident.id
+ }catch(e){el('status').className='error';el('status').textContent=e.message}
+ finally{for(const id of ['start','service','fault'])el(id).disabled=false}
+}
+el('approve').onclick=async()=>{
+ try{await post(current+'/approve',{},el('reviewer').value);el('approval').textContent='Simulation approved'}
+ catch(e){el('approval').textContent=e.message}
+ finally{el('reviewer').value=''}
+}
+</script>
+</html>

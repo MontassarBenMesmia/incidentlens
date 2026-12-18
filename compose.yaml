@@ -29,6 +29,8 @@ services:
       ANALYST: ${ANALYST:?}
       APPROVER: ${APPROVER:?}
       READER: ${READER:?}
+      BUDGET_USD: ${BUDGET_USD:-0.01}
+      USD_PER_MILLION: ${USD_PER_MILLION:-0}
       MODEL: ${MODEL:-}
       OLLAMA_URL: http://host.docker.internal:11555
       OTEL_SERVICE_NAME: incidentlens
