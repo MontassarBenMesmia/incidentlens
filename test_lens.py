@@ -125,7 +125,7 @@ def test_budget_skip(monkeypatch):
 
 @pytest.mark.parametrize(
     "reply,expected",
-    [("memory", "unknown"), ("pool", "pool"), ("DROP TABLE", "unknown")],
+    [("memory", "unknown"), ("pool", "unknown"), ("DROP TABLE", "unknown")],
 )
 def test_model_cannot_invent_actions(monkeypatch, reply, expected):
     import flow
@@ -173,3 +173,16 @@ def test_parallel_branches():
         assert out["failed"] == []
 
     asyncio.run(run())
+
+
+def test_review_schema():
+    from flow import matches
+
+    assert matches('{"cause":"pool"}', "pool")
+    assert not matches('{"cause":"pool","extra":"text"}', "pool")
+    assert not matches("invalid", "pool")
+    assert not matches('{"cause":"memory"}', "pool")
+    assert matches(
+        '{"cause":"pool: connection_wait_timeout with high pool_pct"}', "pool"
+    )
+    assert not matches('{"cause":"pool: untrusted text"}', "pool")

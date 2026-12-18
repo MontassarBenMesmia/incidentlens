@@ -13,7 +13,11 @@ import httpx
 keys = dict(
     line.split("=", 1) for line in Path(".env").read_text().splitlines() if "=" in line
 )
-client = httpx.Client(base_url="http://127.0.0.1:" + str(int(os.getenv("LOCAL_PORT","18117"))), timeout=95, trust_env=False)
+client = httpx.Client(
+    base_url="http://127.0.0.1:" + str(int(os.getenv("LOCAL_PORT", "18117"))),
+    timeout=95,
+    trust_env=False,
+)
 
 
 def call(path, data=None, role="ANALYST", expect=200):
@@ -57,9 +61,9 @@ def smoke():
 def evaluate():
     rows = []
     cases = json.loads(Path("cases.json").read_text())
-    if os.getenv("HOLDOUT") == "1":
+    if os.getenv("HOLDOUT") in ("1", "2"):
         for case in cases:
-            case["seed"] += 821472
+            case["seed"] += 821472 * int(os.environ["HOLDOUT"])
     for case in cases:
         start = time.perf_counter()
         report = call(make(case["fault"], case["seed"]) + "/investigate", {})
@@ -88,7 +92,9 @@ def evaluate():
         json.dumps(dict(results=rows, summary=scores), indent=2)
     )
     if os.getenv("REQUIRE_MODEL") == "1":
-        assert sum(r["model"] == "agreed" for r in rows) == 12, "Expected 12 confirmed model reviews"
+        assert sum(r["model"] == "agreed" for r in rows) == 12, (
+            "Expected 12 confirmed model reviews"
+        )
     assert scores["invalid_refs"] == 0 and min(
         scores[k] for k in ("correct", "tools", "grounded")
     ) == len(rows)

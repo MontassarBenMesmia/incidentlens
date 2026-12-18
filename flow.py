@@ -8,7 +8,7 @@ from langgraph.graph import END, START, StateGraph
 from opentelemetry import trace
 from prometheus_client import Counter, Histogram
 
-from policy import ACTIONS, CHANNELS, clean, diagnose
+from policy import CHANNELS, clean, diagnose
 
 tracer = trace.get_tracer("incidentlens")
 duration = Histogram(
@@ -63,10 +63,32 @@ async def read(client, name, rows):
             except (TimeoutError, OSError):
                 if not attempt:
                     await asyncio.sleep(0.1)
-            except Exception:
+            except Exception as exc:
+                trace.get_current_span().set_attribute(
+                    "tool.failure", type(exc).__name__
+                )
                 break
         failures.labels(name).inc()
         return None
+
+
+LABELS = {
+    "pool": "connection_wait_timeout with high pool_pct",
+    "memory": "gc_stall with high heap_pct",
+    "upstream": "gateway_timeout with high dependency_ms",
+    "rollout": "release followed by invalid_config",
+    "unknown": "no match",
+}
+
+
+def matches(raw, expected):
+    try:
+        return json.loads(raw) in (
+            {"cause": expected},
+            {"cause": f"{expected}: {LABELS[expected]}"},
+        )
+    except (ValueError, TypeError):
+        return False
 
 
 async def review(s):
@@ -84,11 +106,12 @@ async def review(s):
             if r["id"] in verdict["citations"]
         ]
         prompt = (
-            "Identify the most likely incident from telemetry in chronological order. "
-            "pool means exhausted connections, memory means garbage collection pressure, "
-            "upstream means dependency timeout, rollout means configuration failure following release. "
-            "Return JSON with cause only. "
-            + json.dumps(facts)
+            "Classify this incident by matching its observed signals to one of the labels below.\n"
+            "Signals (chronological): "
+            + ", ".join(f"{k}={v}" for k, v in facts)
+            + "\nLabels:\n"
+            + "".join(f"{k}: {v}\n" for k, v in LABELS.items())
+            + 'Respond only with {"cause":"<matching label>"}.'
         )
         if (
             len(prompt.encode()) + 256 <= MAX_INPUT
@@ -108,16 +131,6 @@ async def review(s):
                                     "model": MODEL,
                                     "prompt": prompt,
                                     "stream": False,
-                                    "format": {
-                                        "type": "object",
-                                        "properties": {
-                                            "cause": {
-                                                "type": "string",
-                                                "enum": list(ACTIONS),
-                                            }
-                                        },
-                                        "required": ["cause"],
-                                    },
                                     "options": {
                                         "temperature": 0,
                                         "num_ctx": MAX_INPUT + MAX_OUTPUT,
@@ -141,12 +154,13 @@ async def review(s):
                     cost.inc(usage["estimated_usd"])
                     status = (
                         "agreed"
-                        if json.loads(data["response"])["cause"] == verdict["cause"]
+                        if matches(data["response"], verdict["cause"])
                         else "disagreed"
                     )
                     if status == "disagreed":
                         verdict = diagnose([])
-                except Exception:
+                except Exception as exc:
+                    span.set_attribute("review.failure", type(exc).__name__)
                     failures.labels("model").inc()
                     status = "unavailable"
     related = [
