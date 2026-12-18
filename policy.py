@@ -46,7 +46,7 @@ def clean(name, rows):
             raise ValueError("Invalid telemetry")
         seen.add(key)
         result.append(
-            dict(id=key, signal=row["signal"], value=value, at=at.isoformat())
+            {"id": key, "signal": row["signal"], "value": value, "at": at.isoformat()}
         )
     return json.dumps(result)
 

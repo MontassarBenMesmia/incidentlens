@@ -1,8 +1,8 @@
 """Black-box evaluation against a running staging stack."""
 
 import argparse
-import os
 import json
+import os
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +30,7 @@ def call(path, data=None, role="ANALYST", expect=200):
 
 
 def make(fault, seed):
-    item = call("/simulations", dict(fault=fault, seed=seed), expect=201)
+    item = call("/simulations", {"fault": fault, "seed": seed}, expect=201)
     return "/incidents/" + item["id"]
 
 
@@ -70,18 +70,18 @@ def evaluate():
         evidence = {r["id"]: r["signal"] for r in report["timeline"]}
         cited = {evidence.get(c) for c in report["citations"]}
         rows.append(
-            dict(
-                case=case["fault"],
-                seed=case["seed"],
-                cause=report["cause"],
-                correct=report["cause"] == case["expected"],
-                tools=set(report["tools"]) == set(case["tools"]),
-                grounded=cited == set(case["signals"]),
-                invalid_refs=len(set(report["citations"]) - set(evidence)),
-                seconds=round(time.perf_counter() - start, 3),
-                model=report["model_review"],
-                usage=report["usage"],
-            )
+            {
+                "case": case["fault"],
+                "seed": case["seed"],
+                "cause": report["cause"],
+                "correct": report["cause"] == case["expected"],
+                "tools": set(report["tools"]) == set(case["tools"]),
+                "grounded": cited == set(case["signals"]),
+                "invalid_refs": len(set(report["citations"]) - set(evidence)),
+                "seconds": round(time.perf_counter() - start, 3),
+                "model": report["model_review"],
+                "usage": report["usage"],
+            }
         )
     scores = {
         k: sum(r[k] for r in rows)
@@ -89,7 +89,7 @@ def evaluate():
     }
     print(scores)
     Path("evaluation.tmp").write_text(
-        json.dumps(dict(results=rows, summary=scores), indent=2)
+        json.dumps({"results": rows, "summary": scores}, indent=2)
     )
     if os.getenv("REQUIRE_MODEL") == "1":
         assert sum(r["model"] == "agreed" for r in rows) == 12, (
@@ -110,13 +110,13 @@ def load():
     start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=4) as pool:
         times = list(pool.map(run, range(20)))
-    result = dict(
-        n=len(times),
-        concurrency=4,
-        p50=statistics.median(times),
-        p95=sorted(times)[18],
-        requests_per_second=20 / (time.perf_counter() - start),
-    )
+    result = {
+        "n": len(times),
+        "concurrency": 4,
+        "p50": statistics.median(times),
+        "p95": sorted(times)[18],
+        "requests_per_second": 20 / (time.perf_counter() - start),
+    }
     print(result)
     Path("load.tmp").write_text(json.dumps(result, indent=2))
 

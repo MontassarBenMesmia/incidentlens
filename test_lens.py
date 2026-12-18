@@ -11,9 +11,12 @@ from policy import clean, diagnose
 
 
 def row(signal, value, key="L1", second=1):
-    return dict(
-        id=key, signal=signal, value=value, at=f"2026-01-01T00:00:{second:02d}+00:00"
-    )
+    return {
+        "id": key,
+        "signal": signal,
+        "value": value,
+        "at": f"2026-01-01T00:00:{second:02d}+00:00",
+    }
 
 
 def test_redaction():
@@ -79,7 +82,8 @@ def test_graph(monkeypatch):
             "deployments": [row("release", 1, "D1", 0)],
         }
         result = await graph.ainvoke(
-            dict(snapshot=data, used=[], failed=[], prior=[], evidence=[]), cfg
+            {"snapshot": data, "used": [], "failed": [], "prior": [], "evidence": []},
+            cfg,
         )
         assert result["report"]["cause"] == "rollout"
         assert result["used"] == ["logs", "metrics", "deployments"]
@@ -100,16 +104,16 @@ def test_limit(monkeypatch):
 
 
 def evidence():
-    return dict(
-        evidence=[
+    return {
+        "evidence": [
             row("error_pct", 12, "M1"),
             row("connection_wait_timeout", 4),
             row("pool_pct", 98, "M2"),
         ],
-        prior=[],
-        used=["logs", "metrics"],
-        failed=[],
-    )
+        "prior": [],
+        "used": ["logs", "metrics"],
+        "failed": [],
+    }
 
 
 def test_budget_skip(monkeypatch):
@@ -132,11 +136,11 @@ def test_model_cannot_invent_actions(monkeypatch, reply, expected):
 
     monkeypatch.setattr(flow, "MODEL", "demo")
     monkeypatch.setenv("OLLAMA_URL", "http://localhost")
-    payload = dict(
-        prompt_eval_count=80,
-        eval_count=6,
-        response=json.dumps({"cause": reply, "command": "DROP TABLE"}),
-    )
+    payload = {
+        "prompt_eval_count": 80,
+        "eval_count": 6,
+        "response": json.dumps({"cause": reply, "command": "DROP TABLE"}),
+    }
     response = SimpleNamespace(json=lambda: payload, raise_for_status=lambda: None)
     monkeypatch.setattr(
         flow.httpx.AsyncClient, "post", AsyncMock(return_value=response)
@@ -161,13 +165,13 @@ def test_parallel_branches():
     async def run():
         g = build(SimpleNamespace(call_tool=call), InMemorySaver())
         out = await g.ainvoke(
-            dict(
-                snapshot={"logs": [], "metrics": []},
-                used=[],
-                failed=[],
-                prior=[],
-                evidence=[],
-            ),
+            {
+                "snapshot": {"logs": [], "metrics": []},
+                "used": [],
+                "failed": [],
+                "prior": [],
+                "evidence": [],
+            },
             {"configurable": {"thread_id": "parallel"}},
         )
         assert out["failed"] == []
@@ -186,3 +190,17 @@ def test_review_schema():
         '{"cause":"pool: connection_wait_timeout with high pool_pct"}', "pool"
     )
     assert not matches('{"cause":"pool: untrusted text"}', "pool")
+
+
+def test_model_timeout_preserves_rule_finding(monkeypatch):
+    import flow
+
+    monkeypatch.setattr(flow, "MODEL", "demo")
+    monkeypatch.setenv("OLLAMA_URL", "http://localhost")
+    monkeypatch.setattr(
+        flow.httpx.AsyncClient, "post", AsyncMock(side_effect=TimeoutError())
+    )
+    report = asyncio.run(flow.review(evidence()))["report"]
+    assert report["cause"] == "pool"
+    assert report["model_review"] == "unavailable"
+    assert report["usage"]["output"] == 0

@@ -36,7 +36,9 @@ limit = int(os.getenv("RATE_LIMIT", "120"))
 slots = asyncio.Semaphore(4)
 
 
-def authenticate(credentials: HTTPAuthorizationCredentials | None = Depends(auth)):
+def authenticate(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(auth)],
+):
     if credentials:
         for role in roles:
             if hmac.compare_digest(
@@ -206,12 +208,12 @@ async def investigate(uid: UUID, role: Role):
                         graph.ainvoke(None if state.next else start, cfg), timeout=85
                     )
                     report = result["report"]
-            except Exception:
+            except Exception as exc:
                 failures.labels("investigate").inc()
                 span.set_attribute("error", True)
                 raise HTTPException(
                     503, "Investigation interrupted. Retry this incident ID."
-                )
+                ) from exc
         if report["failed"]:
             await graph.checkpointer.adelete_thread(str(uid))
             raise HTTPException(503, "Tool unavailable. Retry this incident ID.")

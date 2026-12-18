@@ -4,7 +4,9 @@ import os
 from typing import TypedDict
 
 import httpx
+from anyio import BrokenResourceError, ClosedResourceError, EndOfStream
 from langgraph.graph import END, START, StateGraph
+from mcp.shared.exceptions import McpError
 from opentelemetry import trace
 from prometheus_client import Counter, Histogram
 
@@ -63,7 +65,17 @@ async def read(client, name, rows):
             except (TimeoutError, OSError):
                 if not attempt:
                     await asyncio.sleep(0.1)
-            except Exception as exc:
+            except (
+                BrokenResourceError,
+                ClosedResourceError,
+                EndOfStream,
+                McpError,
+                ValueError,
+                KeyError,
+                TypeError,
+                IndexError,
+                AttributeError,
+            ) as exc:
                 trace.get_current_span().set_attribute(
                     "tool.failure", type(exc).__name__
                 )
@@ -159,7 +171,13 @@ async def review(s):
                     )
                     if status == "disagreed":
                         verdict = diagnose([])
-                except Exception as exc:
+                except (
+                    httpx.HTTPError,
+                    TimeoutError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                ) as exc:
                     span.set_attribute("review.failure", type(exc).__name__)
                     failures.labels("model").inc()
                     status = "unavailable"
